@@ -9,6 +9,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Netlify Forms reads this static form at deploy time; Checkout posts to it with fetch. -->
+    <form name="order" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="order-ref" />
+      <input name="items" />
+      <input name="total" />
+      <input name="contact" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
