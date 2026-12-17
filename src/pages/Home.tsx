@@ -1,5 +1,6 @@
 // src/pages/Home.tsx
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import Button from "../components/Button";
 
