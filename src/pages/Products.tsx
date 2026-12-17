@@ -1,5 +1,6 @@
 // src/pages/Products.tsx
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 import { products } from "../data/products";
 import ProductCard from "../components/ProductCard";
 

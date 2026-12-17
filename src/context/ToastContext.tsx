@@ -1,5 +1,6 @@
 // src/context/ToastContext.tsx
-import React, { useState, type ReactNode } from "react";
+import type React from "react";
+import { useState, type ReactNode } from "react";
 import { ToastContext } from "./toast";
 
 interface Toast {

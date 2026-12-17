@@ -1,5 +1,6 @@
 // src/pages/ProductPage.tsx
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import type { Product, Size } from "../types";
 import { useCart } from "../context/cart";

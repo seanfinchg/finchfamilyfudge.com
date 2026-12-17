@@ -1,5 +1,6 @@
 // src/components/Navbar.tsx
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useCart } from "../context/cart";
 import { FaShoppingCart, FaBars, FaTimes } from "react-icons/fa";
