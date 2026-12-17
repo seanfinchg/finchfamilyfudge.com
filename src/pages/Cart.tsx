@@ -107,12 +107,9 @@ const Cart: React.FC = () => {
               Venmo.
             </p>
             <p className="my-3 font-bold text-red-500">
-              *If you are on mobile, please make sure you manually input the products you are
-              purchasing <span className="underline">and your Instagram handle</span> (or your phone
-              number if you don’t have Instagram) in the "Message" section of the Venmo payment. If
-              providing a phone number, expect contact from a{" "}
-              <span className="underline">714 area code</span>. Otherwise, the order will be
-              refunded.
+              *At checkout you get an order code. Your Instagram handle or phone number is sent to
+              us privately and never goes in the Venmo message, which can be public. If providing a
+              phone number, expect contact from a <span className="underline">714 area code</span>.
             </p>
 
             <p className="my-3 text-lightText">Cash is also accepted if purchased in person.</p>

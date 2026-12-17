@@ -3,6 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useCart } from "../context/cart";
 import { useNavigate } from "react-router";
 import Button from "../components/Button";
+import { buildOrderFormBody, buildVenmoLink, isValidContact, makeOrderRef } from "../lib/order";
+
+type SendState = "idle" | "sending" | "sent" | "failed";
 
 const Checkout: React.FC = () => {
   useEffect(() => {
@@ -15,6 +18,8 @@ const Checkout: React.FC = () => {
   const [contactInfo, setContactInfo] = useState("");
   const [error, setError] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [orderRef] = useState(() => makeOrderRef());
+  const [sendState, setSendState] = useState<SendState>("idle");
 
   const handlePayWithVenmo = () => {
     if (!contactInfo.trim()) {
@@ -22,8 +27,7 @@ const Checkout: React.FC = () => {
       return;
     }
 
-    const isPhoneNumber = /^\d{10}$/.test(contactInfo);
-    if (!isPhoneNumber && !/^@[a-zA-Z0-9._]+$/.test(contactInfo)) {
+    if (!isValidContact(contactInfo)) {
       setError(
         "Please enter a valid Instagram handle (starting with @) or a 10-digit phone number.",
       );
@@ -34,20 +38,27 @@ const Checkout: React.FC = () => {
     setShowConfirmModal(true);
   };
 
-  const handleProceed = () => {
-    const orderSummary = cartItems
-      .map((item) => `${item.quantity}x ${item.name} (${item.size.label})`)
-      .join(", ");
-    const encodedNote = encodeURIComponent(`Order: ${orderSummary}. Contact: ${contactInfo}`);
-    const venmoLink = `https://venmo.com/StraightUpSean?txn=pay&amount=${totalPrice.toFixed(
-      2,
-    )}&note=${encodedNote}`;
-    window.open(venmoLink, "_blank");
-    setShowConfirmModal(false);
+  // The buyer's contact goes to the seller privately (Netlify Forms), never into the Venmo
+  // note, which anyone can read when the payment is public.
+  const handleProceed = async () => {
+    setSendState("sending");
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: buildOrderFormBody(orderRef, cartItems, totalPrice, contactInfo),
+      });
+      setSendState(response.ok ? "sent" : "failed");
+    } catch {
+      setSendState("failed");
+    }
   };
+
+  const venmoLink = buildVenmoLink(orderRef, cartItems, totalPrice);
 
   const handleCancel = () => {
     setShowConfirmModal(false);
+    setSendState("idle");
     void navigate("/cart");
   };
 
@@ -130,20 +141,47 @@ const Checkout: React.FC = () => {
             <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
               <div className="bg-gray-800 p-6 rounded-lg w-11/12 md:w-1/3">
                 <h3 className="text-xl font-semibold mb-4 text-lightText">Confirm Venmo Payment</h3>
-                <p className="text-lightText mb-6">
-                  Please confirm that, if you are on a mobile device, you will manually enter your
-                  order details <strong>and your Instagram handle or phone number</strong> in the
-                  Venmo payment message. If you do not do this, your order will be refunded. If
-                  providing a phone number, expect contact from a <strong>714 area code</strong>. Do
-                  you want to proceed?
+                <p className="text-lightText mb-4">
+                  Your order code is{" "}
+                  <strong className="font-mono text-finchGold">{orderRef}</strong>. We send your
+                  Instagram handle or phone number to us privately; the Venmo note only has the
+                  order code and items.
                 </p>
+                <p className="text-lightText mb-6">
+                  If you are on a mobile device and the Venmo message is empty, type the order code
+                  and your items in it.{" "}
+                  <strong>Do not put your phone number or handle in the Venmo message</strong>:
+                  Venmo notes can be public. If providing a phone number, expect contact from a{" "}
+                  <strong>714 area code</strong>.
+                </p>
+                {sendState === "failed" && (
+                  <p className="text-red-500 mb-4">
+                    We could not send your order details. Please try again.
+                  </p>
+                )}
                 <div className="flex justify-end space-x-4">
                   <Button variant="red" onClick={handleCancel}>
                     Cancel
                   </Button>
-                  <Button variant="primary" onClick={handleProceed}>
-                    Proceed
-                  </Button>
+                  {sendState === "sent" ? (
+                    <a
+                      href={venmoLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-blue-500 text-white hover:bg-blue-700 px-6 py-3 rounded-lg flex items-center justify-center"
+                    >
+                      Continue to Venmo
+                    </a>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        void handleProceed();
+                      }}
+                    >
+                      {sendState === "sending" ? "Sending..." : "Proceed"}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -154,10 +192,11 @@ const Checkout: React.FC = () => {
               Venmo.
             </p>
             <p className="font-bold text-red-500 mt-2">
-              *If you are on mobile, please make sure you manually input the products you are
-              purchasing <strong>and your Instagram handle or phone number</strong> in the "Message"
-              section of the Venmo payment. If providing a phone number, expect contact from a{" "}
-              <strong>714 area code</strong>. Otherwise, the order will be refunded.
+              *If you are on mobile and the Venmo "Message" is empty, type your order code{" "}
+              <strong>{orderRef}</strong> and the products you are purchasing. Never put your phone
+              number or Instagram handle in the Venmo message. If providing a phone number, expect
+              contact from a <strong>714 area code</strong>. Orders without a matching code will be
+              refunded.
             </p>
             <p className="mt-2 text-lightText">Cash is also accepted if purchased in person.</p>
           </div>
