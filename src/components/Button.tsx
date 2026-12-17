@@ -1,5 +1,5 @@
 // src/components/Button.tsx
-import React from "react";
+import type React from "react";
 import { IoLogoVenmo } from "react-icons/io5";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

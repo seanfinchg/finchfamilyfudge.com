@@ -1,5 +1,6 @@
 // src/components/ProductCard.tsx
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type { Product, Size } from "../types";
 import { useCart } from "../context/cart";
 import Button from "./Button";

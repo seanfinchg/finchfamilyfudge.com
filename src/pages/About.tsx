@@ -1,5 +1,6 @@
 // src/pages/About.tsx
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 
 const About: React.FC = () => {
   useEffect(() => {
