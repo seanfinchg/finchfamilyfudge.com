@@ -1,5 +1,6 @@
 // src/context/CartContext.tsx
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type { CartItem } from "../types";
 import { CartContext } from "./cart";
 import { useToast } from "./toast";

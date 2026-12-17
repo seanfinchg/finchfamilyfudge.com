@@ -1,5 +1,5 @@
 // src/App.tsx
-import React from "react";
+import type React from "react";
 import { BrowserRouter as Router, Navigate, Routes, Route } from "react-router";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
