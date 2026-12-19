@@ -1,1 +1,15 @@
-/*    /index.html   200
+# Known client routes are served the app with 200. Everything else that is not a real file
+# gets the app with a 404 status, so unknown URLs are not indexed as soft 404s. Netlify serves
+# real files (robots.txt, sitemap.xml, images) before these rules. Keep the product list in
+# step with src/data/products.ts (tests/seo-files.test.ts checks it).
+/                                     /index.html   200
+/products                             /index.html   200
+/products/almond-roca-chocolate-fudge /index.html   200
+/products/rum-cherry-chocolate-fudge  /index.html   200
+/products/butterscotch-pecan-fudge    /index.html   200
+/products/peppermint-fudge            /index.html   200
+/products/almond-roca                 /index.html   200
+/cart                                 /index.html   200
+/checkout                             /index.html   200
+/about                                /index.html   200
+/*                                    /index.html   404
