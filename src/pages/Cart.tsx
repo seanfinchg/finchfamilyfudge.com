@@ -59,6 +59,7 @@ const Cart: React.FC = () => {
                   <input
                     type="number"
                     min="1"
+                    aria-label={`Quantity of ${item.name} (${item.size.label})`}
                     value={item.quantity}
                     onChange={(e) => {
                       updateQuantity(index, parseInt(e.target.value) || 1);
@@ -105,11 +106,11 @@ const Cart: React.FC = () => {
             </div>
           )}
           <div>
-            <p className="my-3 font-bold text-red-500">
+            <p className="my-3 font-bold text-red-400">
               *Your order will not be processed unless the payment successfully goes through on
               Venmo.
             </p>
-            <p className="my-3 font-bold text-red-500">
+            <p className="my-3 font-bold text-red-400">
               *At checkout you get an order code. Your Instagram handle or phone number is sent to
               us privately and never goes in the Venmo message, which can be public. If providing a
               phone number, expect contact from a <span className="underline">714 area code</span>.

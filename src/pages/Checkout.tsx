@@ -1,6 +1,6 @@
 // src/pages/Checkout.tsx
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "../context/cart";
 import { useNavigate } from "react-router";
 import Button from "../components/Button";
@@ -21,6 +21,20 @@ const Checkout: React.FC = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [orderRef] = useState(() => makeOrderRef());
   const [sendState, setSendState] = useState<SendState>("idle");
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Move focus into the confirm dialog when it opens; Escape closes it.
+  useEffect(() => {
+    if (!showConfirmModal) return;
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowConfirmModal(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showConfirmModal]);
 
   const handlePayWithVenmo = () => {
     if (!contactInfo.trim()) {
@@ -121,7 +135,7 @@ const Checkout: React.FC = () => {
               placeholder="e.g., @username or 1234567890"
               className="w-full p-3 border rounded-lg bg-gray-700 text-lightText"
             />
-            {error && <p className="text-red-500 mt-2">{error}</p>}
+            {error && <p className="text-red-400 mt-2">{error}</p>}
           </div>
           <div className="mt-8 flex flex-col sm:flex-row justify-between items-center">
             <span className="text-xl font-semibold text-lightText">
@@ -143,8 +157,17 @@ const Checkout: React.FC = () => {
           </div>
           {showConfirmModal && (
             <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-              <div className="bg-gray-800 p-6 rounded-lg w-11/12 md:w-1/3">
-                <h2 className="text-xl font-semibold mb-4 text-lightText">Confirm Venmo Payment</h2>
+              <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="confirm-venmo-title"
+                tabIndex={-1}
+                className="bg-gray-800 p-6 rounded-lg w-11/12 md:w-1/3 focus:outline-hidden"
+              >
+                <h2 id="confirm-venmo-title" className="text-xl font-semibold mb-4 text-lightText">
+                  Confirm Venmo Payment
+                </h2>
                 <p className="text-lightText mb-4">
                   Your order code is{" "}
                   <strong className="font-mono text-finchGold">{orderRef}</strong>. We send your
@@ -159,7 +182,7 @@ const Checkout: React.FC = () => {
                   <strong>714 area code</strong>.
                 </p>
                 {sendState === "failed" && (
-                  <p className="text-red-500 mb-4">
+                  <p className="text-red-400 mb-4">
                     We could not send your order details. Please try again.
                   </p>
                 )}
@@ -172,7 +195,7 @@ const Checkout: React.FC = () => {
                       href={venmoLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-blue-500 text-white hover:bg-blue-700 px-6 py-3 rounded-lg flex items-center justify-center"
+                      className="bg-blue-700 text-white hover:bg-blue-800 px-6 py-3 rounded-lg flex items-center justify-center"
                     >
                       Continue to Venmo
                     </a>
@@ -191,11 +214,11 @@ const Checkout: React.FC = () => {
             </div>
           )}
           <div className="mt-6">
-            <p className="font-bold text-red-500">
+            <p className="font-bold text-red-400">
               *Your order will not be processed unless the payment successfully goes through on
               Venmo.
             </p>
-            <p className="font-bold text-red-500 mt-2">
+            <p className="font-bold text-red-400 mt-2">
               *If you are on mobile and the Venmo "Message" is empty, type your order code{" "}
               <strong>{orderRef}</strong> and the products you are purchasing. Never put your phone
               number or Instagram handle in the Venmo message. If providing a phone number, expect
