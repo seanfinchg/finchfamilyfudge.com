@@ -1,17 +1,17 @@
 // src/pages/Checkout.tsx
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCart } from "../context/cart";
 import { useNavigate } from "react-router";
 import Button from "../components/Button";
+import ProductImage from "../components/ProductImage";
+import { usePageMeta } from "../hooks/usePageMeta";
 import { buildOrderFormBody, buildVenmoLink, isValidContact, makeOrderRef } from "../lib/order";
 
 type SendState = "idle" | "sending" | "sent" | "failed";
 
 const Checkout: React.FC = () => {
-  useEffect(() => {
-    document.title = "Finch Family Fudge | Checkout";
-  }, []);
+  usePageMeta({ title: "Checkout", description: "Check out and pay for your fudge with Venmo." });
 
   const { cartItems, totalPrice } = useCart();
   const navigate = useNavigate();
@@ -65,7 +65,7 @@ const Checkout: React.FC = () => {
 
   return (
     <div className="container mx-auto p-4 animate-fadeIn">
-      <h2 className="text-2xl font-bold mb-6 text-lightText">Checkout</h2>
+      <h1 className="text-2xl font-bold mb-6 text-lightText">Checkout</h1>
       {cartItems.length === 0 ? (
         <p className="text-lightText">
           Your cart is empty.{" "}
@@ -88,13 +88,16 @@ const Checkout: React.FC = () => {
                 className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-gray-800 p-4 rounded-sm space-y-4 sm:space-y-0"
               >
                 <div className="flex items-center space-x-6">
-                  <img
-                    src={item.images[0]}
-                    alt={item.name}
-                    className="w-24 h-24 object-contain rounded-sm"
-                  />
+                  {item.images[0] && (
+                    <ProductImage
+                      src={item.images[0]}
+                      alt={item.name}
+                      sizes="96px"
+                      className="w-24 h-24 object-contain rounded-sm"
+                    />
+                  )}
                   <div className="flex flex-col space-y-2">
-                    <h3 className="text-xl font-semibold text-lightText">{item.name}</h3>
+                    <h2 className="text-xl font-semibold text-lightText">{item.name}</h2>
                     <p className="text-lightText">
                       {item.size.label} - ${item.size.price}
                     </p>
@@ -141,7 +144,7 @@ const Checkout: React.FC = () => {
           {showConfirmModal && (
             <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
               <div className="bg-gray-800 p-6 rounded-lg w-11/12 md:w-1/3">
-                <h3 className="text-xl font-semibold mb-4 text-lightText">Confirm Venmo Payment</h3>
+                <h2 className="text-xl font-semibold mb-4 text-lightText">Confirm Venmo Payment</h2>
                 <p className="text-lightText mb-4">
                   Your order code is{" "}
                   <strong className="font-mono text-finchGold">{orderRef}</strong>. We send your

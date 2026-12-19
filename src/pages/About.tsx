@@ -1,15 +1,17 @@
 // src/pages/About.tsx
 import type React from "react";
-import { useEffect } from "react";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const About: React.FC = () => {
-  useEffect(() => {
-    document.title = "Finch Family Fudge | About";
-  }, []);
+  usePageMeta({
+    title: "About",
+    description:
+      "Meet the maker behind Finch Family Fudge: small-batch, handcrafted fudge made with the finest ingredients.",
+  });
 
   return (
     <div className="container mx-auto p-4 animate-fadeIn">
-      <h2 className="text-3xl font-bold mb-4 text-lightText">About Me</h2>
+      <h1 className="text-3xl font-bold mb-4 text-lightText">About Me</h1>
       <p className="mb-4 text-lightText">
         Hello! I'm Sean Finch, the proud owner of Finch Family Fudge. Passionate about creating
         delicious, handcrafted fudge, I started this business to share my love for sweets with the

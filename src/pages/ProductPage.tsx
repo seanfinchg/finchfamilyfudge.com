@@ -7,16 +7,29 @@ import { useCart } from "../context/cart";
 import Button from "../components/Button";
 import { FaArrowLeft } from "react-icons/fa";
 import { products } from "../data/products";
+import ProductImage from "../components/ProductImage";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const ProductPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const product = products.find((p) => p.slug === slug);
 
+  usePageMeta(
+    product
+      ? {
+          title: product.name,
+          description: `${product.description} ${product.allergens ?? ""}`.trim(),
+          ...(product.images[0] ? { image: product.images[0] } : {}),
+          type: "product",
+        }
+      : { title: "Product not found" },
+  );
+
   if (!product) {
     return (
       <div className="container mx-auto p-6 animate-fadeIn flex flex-col min-h-screen">
-        <h2 className="text-2xl font-bold mb-6 text-lightText">Product Not Found</h2>
+        <h1 className="text-2xl font-bold mb-6 text-lightText">Product Not Found</h1>
         <Button
           variant="back"
           onClick={() => {
@@ -83,11 +96,16 @@ const ProductDetails: React.FC<{ product: Product }> = ({ product }) => {
       <div className="flex flex-col md:flex-row">
         {/* Images Section */}
         <div className="md:w-1/2 flex flex-col items-center md:mr-10">
-          <img
-            src={product.images[currentImageIndex]}
-            alt={`${product.name} Image ${currentImageIndex + 1}`}
-            className="rounded-lg mb-4"
-          />
+          {product.images[currentImageIndex] && (
+            <ProductImage
+              key={currentImageIndex}
+              src={product.images[currentImageIndex]}
+              alt={`${product.name} Image ${currentImageIndex + 1}`}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="rounded-lg mb-4 h-auto w-full"
+              priority
+            />
+          )}
           {product.images.length > 1 && (
             <div className="flex space-x-4 mt-4">
               <button
@@ -112,7 +130,7 @@ const ProductDetails: React.FC<{ product: Product }> = ({ product }) => {
 
         {/* Details Section */}
         <div className="md:w-1/2 flex flex-col justify-center mt-6 md:mt-0">
-          <h2 className="text-3xl font-bold mb-4 text-lightText">{product.name}</h2>
+          <h1 className="text-3xl font-bold mb-4 text-lightText">{product.name}</h1>
           <p className="mb-4 text-lightText">{product.description}</p>
 
           {product.allergens && (

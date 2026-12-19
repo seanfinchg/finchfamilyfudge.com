@@ -17,7 +17,7 @@ const Button: React.FC<ButtonProps> = ({ children, variant = "primary", ...props
       variantClass = "bg-red-500 text-white hover:bg-red-700 hover:scale-105 my-2";
       break;
     case "purple":
-      variantClass = "bg-purple-500 text-white hover:bg-purple-700 hover:scale-105 my-2";
+      variantClass = "bg-purple-700 text-white hover:bg-purple-800 hover:scale-105 my-2";
       break;
     case "venmo":
       variantClass = "bg-blue-500 text-white hover:bg-blue-700 hover:scale-105 my-2";
