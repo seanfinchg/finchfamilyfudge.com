@@ -16,18 +16,22 @@ const Footer: React.FC = () => {
           seanfinch.com
         </a>
       </p>
-      {/* Which release is live: "v2026.12.3 · a1b2c3d · Source" (plus the context off production). */}
+      {/* Which commit and branch are live: "v2026.12.3 · a1b2c3d · prod · Source". */}
       <p className="mt-2 text-xs opacity-70" title={`Built ${build.builtAt}`}>
         {build.version && <>v{build.version} · </>}
         {shortSha && (
           <>
-            <a href={`${REPO}/commit/${build.commit}`} className={link}>
+            <a
+              href={`${REPO}/commit/${build.commit}`}
+              className={link}
+              title={`Built from ${build.label} at ${build.commit}`}
+            >
               {shortSha}
             </a>
             {" · "}
           </>
         )}
-        {build.context !== "production" && <>{build.context} · </>}
+        <>{build.label} · </>
         <a href={REPO} className={link}>
           Source
         </a>
