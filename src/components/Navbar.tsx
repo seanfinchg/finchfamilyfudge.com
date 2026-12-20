@@ -31,10 +31,19 @@ const Navbar: React.FC = () => {
           About
         </Link>
         {/* Cart Icon */}
-        <Link to="/cart" className="relative">
-          <FaShoppingCart className="h-8 w-8 text-lightText" />
+        <Link
+          to="/cart"
+          className="relative"
+          aria-label={
+            itemCount > 0 ? `Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}` : "Cart"
+          }
+        >
+          <FaShoppingCart className="h-8 w-8 text-lightText" aria-hidden="true" />
           {itemCount > 0 && (
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute -top-2 -right-2 bg-red-700 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center"
+            >
               {itemCount}
             </span>
           )}
@@ -42,13 +51,27 @@ const Navbar: React.FC = () => {
       </div>
       {/* Mobile Menu Button */}
       <div className="md:hidden flex items-center">
-        <button onClick={toggleMobileMenu} className="text-lightText focus:outline-hidden">
-          {isMobileMenuOpen ? <FaTimes className="h-6 w-6" /> : <FaBars className="h-6 w-6" />}
+        <button
+          type="button"
+          onClick={toggleMobileMenu}
+          className="text-lightText focus:outline-hidden"
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-menu"
+        >
+          {isMobileMenuOpen ? (
+            <FaTimes className="h-6 w-6" aria-hidden="true" />
+          ) : (
+            <FaBars className="h-6 w-6" aria-hidden="true" />
+          )}
         </button>
       </div>
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="absolute top-16 right-4 bg-darkBg border border-gray-700 rounded-lg shadow-lg w-48 animate-fadeIn">
+        <div
+          id="mobile-menu"
+          className="absolute top-16 right-4 bg-darkBg border border-gray-700 rounded-lg shadow-lg w-48 animate-fadeIn"
+        >
           <Link
             to="/"
             className="block px-4 py-2 text-lightText hover:bg-gray-700"
@@ -85,7 +108,7 @@ const Navbar: React.FC = () => {
           >
             Cart
             {itemCount > 0 && (
-              <span className="bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+              <span className="bg-red-700 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
                 {itemCount}
               </span>
             )}

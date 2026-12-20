@@ -1,13 +1,11 @@
 // src/pages/Home.tsx
 import type React from "react";
-import { useEffect } from "react";
 import { Link } from "react-router";
 import Button from "../components/Button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const Home: React.FC = () => {
-  useEffect(() => {
-    document.title = "Finch Family Fudge | Home";
-  }, []);
+  usePageMeta({});
 
   return (
     <div className="container mx-auto my-16 p-4 animate-fadeIn flex flex-col items-center text-center">

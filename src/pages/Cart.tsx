@@ -1,14 +1,13 @@
 // src/pages/Cart.tsx
 import type React from "react";
-import { useEffect } from "react";
 import { useCart } from "../context/cart";
 import { Link, useNavigate } from "react-router";
 import Button from "../components/Button";
+import ProductImage from "../components/ProductImage";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const Cart: React.FC = () => {
-  useEffect(() => {
-    document.title = "Finch Family Fudge | Cart";
-  }, []);
+  usePageMeta({ title: "Cart", description: "Review the fudge in your cart before checkout." });
 
   const { cartItems, removeFromCart, updateQuantity, totalPrice, clearCart } = useCart();
   const navigate = useNavigate();
@@ -22,7 +21,7 @@ const Cart: React.FC = () => {
 
   return (
     <div className="container mx-auto p-4 animate-fadeIn">
-      <h2 className="text-2xl font-bold mb-6 text-lightText">Your Cart</h2>
+      <h1 className="text-2xl font-bold mb-6 text-lightText">Your Cart</h1>
       {cartItems.length === 0 ? (
         <p className="text-lightText">
           Your cart is empty.{" "}
@@ -40,13 +39,16 @@ const Cart: React.FC = () => {
                 className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-gray-800 p-4 rounded-sm space-y-4 sm:space-y-0"
               >
                 <div className="flex items-center space-x-6">
-                  <img
-                    src={item.images[0]} // Show only the first image
-                    alt={item.name}
-                    className="w-24 h-24 object-cover rounded-sm"
-                  />
+                  {item.images[0] && (
+                    <ProductImage
+                      src={item.images[0]}
+                      alt={item.name}
+                      sizes="96px"
+                      className="w-24 h-24 object-cover rounded-sm"
+                    />
+                  )}
                   <div className="flex flex-col space-y-2">
-                    <h3 className="text-xl font-semibold text-lightText">{item.name}</h3>
+                    <h2 className="text-xl font-semibold text-lightText">{item.name}</h2>
                     <p className="text-lightText">
                       {item.size.label} - ${item.size.price}
                     </p>
@@ -57,6 +59,7 @@ const Cart: React.FC = () => {
                   <input
                     type="number"
                     min="1"
+                    aria-label={`Quantity of ${item.name} (${item.size.label})`}
                     value={item.quantity}
                     onChange={(e) => {
                       updateQuantity(index, parseInt(e.target.value) || 1);
@@ -103,11 +106,11 @@ const Cart: React.FC = () => {
             </div>
           )}
           <div>
-            <p className="my-3 font-bold text-red-500">
+            <p className="my-3 font-bold text-red-400">
               *Your order will not be processed unless the payment successfully goes through on
               Venmo.
             </p>
-            <p className="my-3 font-bold text-red-500">
+            <p className="my-3 font-bold text-red-400">
               *At checkout you get an order code. Your Instagram handle or phone number is sent to
               us privately and never goes in the Venmo message, which can be public. If providing a
               phone number, expect contact from a <span className="underline">714 area code</span>.
