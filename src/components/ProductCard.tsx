@@ -32,7 +32,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     ? "text-green-500"
     : product.backorder
       ? "text-yellow-500"
-      : "text-red-500";
+      : "text-red-400";
 
   // Determine the button label and disabled state
   const buttonLabel = product.inStock
