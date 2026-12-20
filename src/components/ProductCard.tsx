@@ -5,6 +5,7 @@ import type { Product, Size } from "../types";
 import { useCart } from "../context/cart";
 import Button from "./Button";
 import { Link } from "react-router";
+import ProductImage from "./ProductImage";
 
 interface ProductCardProps {
   product: Product;
@@ -43,13 +44,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <div className="border rounded-lg p-4 shadow-lg flex flex-col bg-gray-800 animate-fadeIn">
-      <img
-        src={product.images[0]} // Use only the first image here
-        alt={product.name}
-        className="mb-6 rounded-sm"
-      />
+      {product.images[0] && (
+        <ProductImage
+          src={product.images[0]}
+          alt={product.name}
+          sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="mb-6 rounded-sm h-auto w-full"
+        />
+      )}
       <div className="flex flex-col grow">
-        <h3 className="text-xl font-semibold mb-2 text-lightText">{product.name}</h3>
+        <h2 className="text-xl font-semibold mb-2 text-lightText">{product.name}</h2>
         <p className="mb-2 text-lightText">
           {product.description.length > 100
             ? `${product.description.substring(0, 100)}...`
@@ -77,10 +81,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <Button variant="primary" onClick={handleAddToCart} disabled={isDisabled}>
           {buttonLabel}
         </Button>
-        <Link to={`/products/${product.slug}`}>
-          <button className="w-full px-6 py-3 rounded-lg transition-transform duration-200 focus:outline-hidden flex items-center justify-center bg-purple-500 text-white hover:bg-purple-700 hover:scale-105 my-2">
-            View Details
-          </button>
+        <Link
+          to={`/products/${product.slug}`}
+          className="w-full px-6 py-3 rounded-lg transition-transform duration-200 focus:outline-hidden flex items-center justify-center bg-purple-700 text-white hover:bg-purple-800 hover:text-white hover:scale-105 my-2"
+        >
+          View Details
         </Link>
       </div>
     </div>
