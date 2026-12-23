@@ -2,7 +2,8 @@
 // copies to public/images/ plus the manifest src/data/image-manifest.ts that <ProductImage>
 // reads. Re-run after adding or replacing a photo, then commit the output:
 //
-//   npm i --no-save sharp@0.35.6 && node scripts/optimize-images.mjs && npm run format
+//   pnpm add -D sharp@0.35.6 && node scripts/optimize-images.mjs && pnpm run format
+//   git checkout package.json pnpm-lock.yaml && pnpm install    # drop sharp again
 //
 // sharp is not a dependency on purpose: CI and Netlify never need it. Per photo it writes
 // <name>-<w>.avif and <name>-<w>.webp for each width below, and <name>.jpg (at most 1200px
