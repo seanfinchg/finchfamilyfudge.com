@@ -1,13 +1,40 @@
 // src/context/CartContext.tsx
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { products } from "../data/products";
+import {
+  CART_STORAGE_KEY,
+  addLine,
+  restoreCart,
+  serializeCart,
+  setLineQuantity,
+} from "../lib/cart";
 import type { CartItem } from "../types";
 import { CartContext } from "./cart";
 import { useToast } from "./toast";
 
+// The cart survives a reload: it is saved to localStorage (slug, size and quantity only) and
+// rebuilt against the current menu on load, so prices and stock always come from products.ts.
+const loadCart = (): CartItem[] => {
+  try {
+    return restoreCart(localStorage.getItem(CART_STORAGE_KEY), products);
+  } catch {
+    return [];
+  }
+};
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>(loadCart);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    try {
+      if (cartItems.length > 0) localStorage.setItem(CART_STORAGE_KEY, serializeCart(cartItems));
+      else localStorage.removeItem(CART_STORAGE_KEY);
+    } catch {
+      // Private mode or storage full: the cart still works for this visit.
+    }
+  }, [cartItems]);
 
   const addToCart = (product: CartItem) => {
     // Prevent adding items that are out of stock and not backorderable
@@ -16,47 +43,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    const existingIndex = cartItems.findIndex(
+    const existed = cartItems.some(
       (item) => item.id === product.id && item.size.label === product.size.label,
     );
-
-    if (existingIndex !== -1) {
-      // Update quantity of existing item
-      const updatedCart = [...cartItems];
-      const existing = updatedCart[existingIndex];
-      if (!existing) return;
-      existing.quantity += product.quantity;
-      setCartItems(updatedCart);
-
-      const updatedQuantity = existing.quantity;
-      showToast(
-        `Increased quantity of ${product.name} (${product.size.label}). Total for this item: ${updatedQuantity}`,
-      );
-    } else {
-      // Add new item to the cart
-      const newCart = [...cartItems, product];
-      setCartItems(newCart);
-
-      showToast(
-        `${product.name} (${product.size.label}) added to your cart! Total for this item: ${product.quantity}`,
-      );
-    }
+    const { items, quantity } = addLine(cartItems, product);
+    setCartItems(items);
+    showToast(
+      existed
+        ? `Increased quantity of ${product.name} (${product.size.label}). Total for this item: ${quantity}`
+        : `${product.name} (${product.size.label}) added to your cart! Total for this item: ${quantity}`,
+    );
   };
 
   const removeFromCart = (index: number) => {
-    const updatedCart = [...cartItems];
-    updatedCart.splice(index, 1);
-    setCartItems(updatedCart);
+    setCartItems(cartItems.filter((_, i) => i !== index));
     showToast(`Item removed from cart.`);
   };
 
   const updateQuantity = (index: number, quantity: number) => {
     if (quantity < 1) return;
-    const updatedCart = [...cartItems];
-    const item = updatedCart[index];
-    if (!item) return;
-    item.quantity = quantity;
-    setCartItems(updatedCart);
+    setCartItems(setLineQuantity(cartItems, index, quantity));
     showToast(`Updated quantity.`);
   };
 
