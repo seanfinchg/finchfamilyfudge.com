@@ -39,6 +39,12 @@
     color: var(--color-gray-400);
   }
 
+  /* One visible keyboard focus ring for every control. Mouse clicks don't trigger it. */
+  :focus-visible {
+    outline: 2px solid var(--color-finchGold);
+    outline-offset: 2px;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;

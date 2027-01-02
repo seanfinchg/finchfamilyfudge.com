@@ -54,7 +54,7 @@ const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={toggleMobileMenu}
-          className="text-lightText focus:outline-hidden"
+          className="text-lightText"
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-menu"
