@@ -4,7 +4,7 @@ import { useCart } from "../context/cart";
 import { Link, useNavigate } from "react-router";
 import Button from "../components/Button";
 import ProductImage from "../components/ProductImage";
-import { MAX_QUANTITY } from "../lib/cart";
+import QuantityInput from "../components/QuantityInput";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 const Cart: React.FC = () => {
@@ -57,17 +57,12 @@ const Cart: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center space-x-4">
-                  <input
-                    type="number"
-                    min="1"
-                    max={MAX_QUANTITY}
-                    aria-label={`Quantity of ${item.name} (${item.size.label})`}
-                    value={item.quantity}
-                    onChange={(e) => {
-                      updateQuantity(index, parseInt(e.target.value) || 1);
+                  <QuantityInput
+                    quantity={item.quantity}
+                    label={`Quantity of ${item.name} (${item.size.label})`}
+                    onChange={(quantity) => {
+                      updateQuantity(index, quantity);
                     }}
-                    className="w-16 p-2 border rounded-sm bg-gray-700 text-lightText"
-                    disabled={!item.inStock}
                   />
                   <Button
                     variant="red" // Red for Remove button
