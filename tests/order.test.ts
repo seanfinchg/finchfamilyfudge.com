@@ -7,6 +7,7 @@ import {
   buildVenmoNote,
   isValidContact,
   makeOrderRef,
+  normalizeContact,
 } from "../src/lib/order.ts";
 
 const items = [
@@ -67,4 +68,15 @@ void test("isValidContact accepts a 10-digit phone or an @handle", () => {
   assert.ok(!isValidContact("555-555-0100"));
   assert.ok(!isValidContact("alex"));
   assert.ok(!isValidContact(""));
+});
+
+void test("normalizeContact turns common phone formats into 10 digits", () => {
+  for (const typed of ["(555) 555-0100", "555-555-0100", "555.555.0100", "+1 555 555 0100"]) {
+    assert.equal(normalizeContact(typed), phone, typed);
+    assert.ok(isValidContact(normalizeContact(typed)), typed);
+  }
+  assert.equal(normalizeContact(` ${handle} `), handle);
+  assert.equal(normalizeContact("alex"), "alex");
+  assert.ok(!isValidContact(normalizeContact("555-0100")));
+  assert.ok(!isValidContact(normalizeContact("+44 20 7946 0000")));
 });

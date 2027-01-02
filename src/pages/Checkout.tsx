@@ -6,7 +6,13 @@ import { useNavigate } from "react-router";
 import Button from "../components/Button";
 import ProductImage from "../components/ProductImage";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { buildOrderFormBody, buildVenmoLink, isValidContact, makeOrderRef } from "../lib/order";
+import {
+  buildOrderFormBody,
+  buildVenmoLink,
+  isValidContact,
+  makeOrderRef,
+  normalizeContact,
+} from "../lib/order";
 
 type SendState = "idle" | "sending" | "sent" | "failed";
 
@@ -25,17 +31,40 @@ const Checkout: React.FC = () => {
   // old cart must not linger) and the page keeps the code and the Venmo link on screen.
   const [placed, setPlaced] = useState<{ ref: string; link: string } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const sendingRef = useRef(false);
 
-  // Move focus into the confirm dialog when it opens; Escape closes it.
+  // Move focus into the confirm dialog when it opens, keep Tab inside it, and close it on
+  // Escape. Focus goes back to whatever opened it (the Pay with Venmo button).
   useEffect(() => {
     if (!showConfirmModal) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowConfirmModal(false);
+      if (e.key === "Escape") {
+        setShowConfirmModal(false);
+        return;
+      }
+      const dialog = dialogRef.current;
+      if (e.key !== "Tab" || !dialog) return;
+      const focusable = dialog.querySelectorAll<HTMLElement>(
+        "button:not(:disabled), a[href], input:not(:disabled)",
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      if (opener?.isConnected) opener.focus();
     };
   }, [showConfirmModal]);
 
@@ -45,13 +74,15 @@ const Checkout: React.FC = () => {
       return;
     }
 
-    if (!isValidContact(contactInfo)) {
+    const contact = normalizeContact(contactInfo);
+    if (!isValidContact(contact)) {
       setError(
         "Please enter a valid Instagram handle (starting with @) or a 10-digit phone number.",
       );
       return;
     }
 
+    setContactInfo(contact);
     setError("");
     setShowConfirmModal(true);
   };
@@ -59,6 +90,9 @@ const Checkout: React.FC = () => {
   // The buyer's contact goes to the seller privately (Netlify Forms), never into the Venmo
   // note, which anyone can read when the payment is public.
   const handleProceed = async () => {
+    // One submission per click: a second click while sending would file the order twice.
+    if (sendingRef.current || sendState === "sent") return;
+    sendingRef.current = true;
     setSendState("sending");
     try {
       const response = await fetch("/", {
@@ -69,6 +103,8 @@ const Checkout: React.FC = () => {
       setSendState(response.ok ? "sent" : "failed");
     } catch {
       setSendState("failed");
+    } finally {
+      sendingRef.current = false;
     }
   };
 
@@ -152,12 +188,18 @@ const Checkout: React.FC = () => {
               type="text"
               value={contactInfo}
               onChange={(e) => {
-                setContactInfo(e.target.value.trim());
+                setContactInfo(e.target.value);
               }}
               placeholder="e.g., @username or 1234567890"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "contact-error" : undefined}
               className="w-full p-3 border rounded-lg bg-gray-700 text-lightText"
             />
-            {error && <p className="text-red-400 mt-2">{error}</p>}
+            {error && (
+              <p id="contact-error" className="text-red-400 mt-2">
+                {error}
+              </p>
+            )}
           </div>
           <div className="mt-8 flex flex-col sm:flex-row justify-between items-center">
             <span className="text-xl font-semibold text-lightText">
@@ -229,6 +271,8 @@ const Checkout: React.FC = () => {
                   ) : (
                     <Button
                       variant="primary"
+                      disabled={sendState === "sending"}
+                      aria-busy={sendState === "sending"}
                       onClick={() => {
                         void handleProceed();
                       }}

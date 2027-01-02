@@ -28,6 +28,19 @@ export function makeOrderRef(random: RandomBytes = defaultRandom): string {
   return `FFF-${code}`;
 }
 
+/**
+ * Tidies what the buyer typed before it is checked and sent: a phone number written as
+ * "(555) 555-0100", "555.555.0100" or "+1 555 555 0100" becomes "5555550100". Handles and
+ * anything else are returned trimmed but otherwise unchanged.
+ */
+export function normalizeContact(contact: string): string {
+  const trimmed = contact.trim();
+  if (trimmed.startsWith("@")) return trimmed;
+  if (!/^\+?[\d\s().-]+$/.test(trimmed)) return trimmed;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+}
+
 export function isValidContact(contact: string): boolean {
   return /^\d{10}$/.test(contact) || /^@[a-zA-Z0-9._]+$/.test(contact);
 }
