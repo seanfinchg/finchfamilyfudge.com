@@ -1,7 +1,6 @@
 // src/pages/Home.tsx
 import type React from "react";
 import { Link } from "react-router";
-import Button from "../components/Button";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 const Home: React.FC = () => {
@@ -13,8 +12,12 @@ const Home: React.FC = () => {
       <p className="mb-6 text-lightText">
         Indulge in our delicious, handcrafted fudge made with love and the finest ingredients.
       </p>
-      <Link to="/products">
-        <Button variant="primary">Browse Products</Button>
+      {/* A link styled as the primary button, not a button inside a link (one tab stop). */}
+      <Link
+        to="/products"
+        className="bg-finchGold text-darkBg hover:bg-yellow-600 hover:text-darkBg hover:scale-105 my-2 px-6 py-3 rounded-lg transition-transform duration-200 flex items-center justify-center"
+      >
+        Browse Products
       </Link>
     </div>
   );

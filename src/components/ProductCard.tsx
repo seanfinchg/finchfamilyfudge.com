@@ -83,7 +83,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </Button>
         <Link
           to={`/products/${product.slug}`}
-          className="w-full px-6 py-3 rounded-lg transition-transform duration-200 focus:outline-hidden flex items-center justify-center bg-purple-700 text-white hover:bg-purple-800 hover:text-white hover:scale-105 my-2"
+          className="w-full px-6 py-3 rounded-lg transition-transform duration-200 flex items-center justify-center bg-purple-700 text-white hover:bg-purple-800 hover:text-white hover:scale-105 my-2"
         >
           View Details
         </Link>
