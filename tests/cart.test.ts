@@ -5,6 +5,8 @@ import {
   MAX_QUANTITY,
   addLine,
   clampQuantity,
+  countUnits,
+  parseQuantityInput,
   restoreCart,
   serializeCart,
   setLineQuantity,
@@ -99,4 +101,20 @@ void test("restoreCart drops stale, unorderable and malformed lines", () => {
   assert.deepEqual(restoreCart(null, menu), []);
   assert.deepEqual(restoreCart("not json", menu), []);
   assert.deepEqual(restoreCart('{"slug":"x"}', menu), []);
+});
+
+void test("parseQuantityInput waits for a whole number from 1 up and caps it", () => {
+  assert.equal(parseQuantityInput(""), null);
+  assert.equal(parseQuantityInput("0"), null);
+  assert.equal(parseQuantityInput("-2"), null);
+  assert.equal(parseQuantityInput("2.5"), null);
+  assert.equal(parseQuantityInput("abc"), null);
+  assert.equal(parseQuantityInput("4"), 4);
+  assert.equal(parseQuantityInput(" 12 "), 12);
+  assert.equal(parseQuantityInput("100000"), MAX_QUANTITY);
+});
+
+void test("countUnits adds up quantities across lines", () => {
+  assert.equal(countUnits([]), 0);
+  assert.equal(countUnits([{ quantity: 2 }, { quantity: 3 }]), 5);
 });

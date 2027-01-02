@@ -3,11 +3,13 @@ import type React from "react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useCart } from "../context/cart";
+import { countUnits } from "../lib/cart";
 import { FaShoppingCart, FaBars, FaTimes } from "react-icons/fa";
 
 const Navbar: React.FC = () => {
   const { cartItems } = useCart();
-  const itemCount = cartItems.length;
+  // Packs, not lines: two of one flavour counts as 2.
+  const itemCount = countUnits(cartItems);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {

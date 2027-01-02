@@ -17,6 +17,22 @@ export function clampQuantity(quantity: number): number {
   return Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity)));
 }
 
+/**
+ * Reads what the buyer typed in a quantity box. Returns null while the box holds nothing
+ * usable (empty, or mid-edit), so the cart keeps its current quantity until a real number is in.
+ */
+export function parseQuantityInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return value < 1 ? null : clampQuantity(value);
+}
+
+/** How many packs are in the cart, across all lines. */
+export function countUnits(items: readonly { quantity: number }[]): number {
+  return items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
 const sameLine = (a: CartItem, b: CartItem): boolean =>
   a.id === b.id && a.size.label === b.size.label;
 
