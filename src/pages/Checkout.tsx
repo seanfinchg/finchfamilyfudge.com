@@ -13,7 +13,7 @@ type SendState = "idle" | "sending" | "sent" | "failed";
 const Checkout: React.FC = () => {
   usePageMeta({ title: "Checkout", description: "Check out and pay for your fudge with Venmo." });
 
-  const { cartItems, totalPrice } = useCart();
+  const { cartItems, totalPrice, clearCart } = useCart();
   const navigate = useNavigate();
 
   const [contactInfo, setContactInfo] = useState("");
@@ -21,6 +21,9 @@ const Checkout: React.FC = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [orderRef] = useState(() => makeOrderRef());
   const [sendState, setSendState] = useState<SendState>("idle");
+  // Set once the buyer opens Venmo: the cart is emptied (it is saved between visits, so an
+  // old cart must not linger) and the page keeps the code and the Venmo link on screen.
+  const [placed, setPlaced] = useState<{ ref: string; link: string } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   // Move focus into the confirm dialog when it opens; Escape closes it.
@@ -80,7 +83,26 @@ const Checkout: React.FC = () => {
   return (
     <div className="container mx-auto p-4 animate-fadeIn">
       <h1 className="text-2xl font-bold mb-6 text-lightText">Checkout</h1>
-      {cartItems.length === 0 ? (
+      {placed ? (
+        <div className="text-lightText space-y-4" role="status">
+          <p className="text-xl font-semibold">
+            Thanks! Your order code is{" "}
+            <strong className="font-mono text-finchGold">{placed.ref}</strong>.
+          </p>
+          <p>
+            Finish paying in Venmo. If the Venmo tab did not open,{" "}
+            <a
+              href={placed.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-finchGold underline"
+            >
+              open Venmo again
+            </a>
+            .
+          </p>
+        </div>
+      ) : cartItems.length === 0 ? (
         <p className="text-lightText">
           Your cart is empty.{" "}
           <button
@@ -195,6 +217,11 @@ const Checkout: React.FC = () => {
                       href={venmoLink}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        setPlaced({ ref: orderRef, link: venmoLink });
+                        setShowConfirmModal(false);
+                        clearCart();
+                      }}
                       className="bg-blue-700 text-white hover:bg-blue-800 px-6 py-3 rounded-lg flex items-center justify-center"
                     >
                       Continue to Venmo

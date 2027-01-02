@@ -4,6 +4,7 @@ import { useCart } from "../context/cart";
 import { Link, useNavigate } from "react-router";
 import Button from "../components/Button";
 import ProductImage from "../components/ProductImage";
+import { MAX_QUANTITY } from "../lib/cart";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 const Cart: React.FC = () => {
@@ -59,6 +60,7 @@ const Cart: React.FC = () => {
                   <input
                     type="number"
                     min="1"
+                    max={MAX_QUANTITY}
                     aria-label={`Quantity of ${item.name} (${item.size.label})`}
                     value={item.quantity}
                     onChange={(e) => {
